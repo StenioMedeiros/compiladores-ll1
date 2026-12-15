@@ -1,0 +1,2 @@
+program erro;
+{ if (true) print(1); }.

@@ -1,0 +1,25 @@
+program exemplo;
+var int resultado;
+var bool ativo;
+procedure aviso() { print(1); }
+procedure mostrar(int valor) { print(valor); }
+function int dez() { return 10; }
+function int calcular(int a, int b) { return a + b * 2 - a / 2; }
+{
+    var int i;
+    resultado = calcular(dez(), 4);
+    ativo = resultado >= 10;
+    aviso();
+    mostrar(resultado);
+    print(true);
+    if (ativo) { print(resultado); } else { print(0); }
+    i = 0;
+    while (i < 10) {
+        i = i + 1;
+        if (i == 2) { continue; }
+        if (i > 7) { break; }
+        print(i);
+    }
+    ativo = resultado != 0;
+    ativo = resultado <= 20;
+}.
