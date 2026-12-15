@@ -1,0 +1,2 @@
+program erro;
+{ print(8 / 0); }.
