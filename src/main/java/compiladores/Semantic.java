@@ -49,29 +49,55 @@ final class Semantic {
     private final Map<Token, String> names = new IdentityHashMap<>();
     private final Map<Statement, Boolean> stops = new IdentityHashMap<>();
     private int nextSymbol;
+    private final java.util.List<String> rows = new java.util.ArrayList<>();
+    private String context = "global";
+    void printSymbols() {
+        System.out.println("NOME | CATEGORIA | TIPO/RETORNO | PARÂMETROS | ESCOPO | LINHA:COLUNA");
+        rows.forEach(System.out::println);
+    }
 
     Model analyze(Program program) {
         Scope global = new Scope(null);
+        rows.add(program.name().text() + " | programa | - | - | global | " +
+            program.name().line() + ":" + program.name().column());
         for (Declaration declaration : program.globals()) declare(global, declaration);
         for (Declaration declaration : program.globals()) {
             if (declaration instanceof Routine routine) checkRoutine(global, routine);
         }
+        context = "principal";
         checkBlock(program.body(), new Scope(global), Type.VOID, 0);
-        return new Model(names, stops);
+        Model model = new Model(names, stops);
+        new Initialization(model).check(program);
+        return model;
     }
 
     private void checkRoutine(Scope global, Routine routine) {
         Scope scope = new Scope(global);
-        for (Variable parameter : routine.parameters()) declare(scope, parameter);
+        context = routine.name().text() + "/" + routine.body().start().line() + ":" + routine.body().start().column();
+        for (Variable parameter : routine.parameters()) declare(scope, parameter, "parâmetro");
         Flow flow = checkBlock(routine.body(), scope, routine.type(), 0);
         if (routine.type() != Type.VOID && flow.fallsThrough())
             throw error(routine.name(), "a função pode terminar sem retornar valor");
     }
 
     private void declare(Scope scope, Declaration declaration) {
+        declare(scope, declaration, "variável");
+    }
+
+    private void declare(Scope scope, Declaration declaration, String category) {
         Token token = declaration.name();
         if (scope.symbols.containsKey(token.text()))
             throw error(token, "nome '" + token.text() + "' já declarado neste escopo");
+        String args = "-";
+        String type;
+        if (declaration instanceof Routine r) {
+            category = r.type() == Type.VOID ? "procedimento" : "função";
+            type = r.type() == Type.VOID ? "void" : typeName(r.type());
+            args = r.parameters().stream().map(p -> typeName(p.type()) + " " + p.name().text())
+                .collect(java.util.stream.Collectors.joining(", ", "(", ")"));
+        } else type = typeName(((Variable) declaration).type());
+        rows.add("%s | %s | %s | %s | %s | %d:%d".formatted(token.text(), category,
+            type, args, context, token.line(), token.column()));
         String target = "symbol" + nextSymbol++;
         scope.symbols.put(token.text(), new Symbol(declaration, target));
         names.put(token, target);
@@ -90,6 +116,9 @@ final class Semantic {
     }
 
     private Flow checkBlock(Block block, Scope scope, Type result, int loops) {
+        String outer = context;
+        String position = "/" + block.start().line() + ":" + block.start().column();
+        if (!context.endsWith(position)) context += position;
         for (Variable local : block.locals()) declare(scope, local);
         Flow flow = Flow.NEXT;
         for (Statement statement : block.statements()) {
@@ -97,6 +126,7 @@ final class Semantic {
             stops.put(statement, !next.fallsThrough());
             flow = flow.then(next);
         }
+        context = outer;
         return flow;
     }
 

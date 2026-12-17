@@ -36,6 +36,10 @@ final class Lexer {
             int startColumn = column;
             char c = take();
             if (c == ' ' || c == '\t' || c == '\n') continue;
+            if (c == '/' && index < source.length() && source.charAt(index) == '/') {
+                while (index < source.length() && source.charAt(index) != '\n') take();
+                continue;
+            }
             String kind;
             if (letter(c)) {
                 while (index < source.length() && identifierPart(source.charAt(index))) take();

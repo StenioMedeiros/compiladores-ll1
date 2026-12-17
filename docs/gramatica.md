@@ -4,6 +4,8 @@ Referência da disciplina de Compiladores, professora Maria Sibaldo. Dupla Stên
 
 `ID` corresponde a `<id>` e `NUMBER` a `<numero>` no PDF `Gramatica_BNF_LL1_.pdf`. `ε` representa produção vazia. `$` representa fim do arquivo. O parser consome o EOF depois de `.`.
 
+O léxico ignora comentários de linha iniciados por `//`. A divisão usa uma barra e a igualdade usa dois sinais contíguos em `==`.
+
 ```bnf
 programa ::= 'program' ID ';' globais bloco '.'
 globais ::= global globais | ε

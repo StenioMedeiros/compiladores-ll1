@@ -1,0 +1,117 @@
+program avaliacao;
+var int valor;
+var bool ativo;
+
+function int soma(int x, int y) {
+    var int resultado;
+    resultado = x + y;
+    return resultado;
+}
+function int dez() { return 10; }
+function bool iguais(int x, int y) { return x == y; }
+procedure aviso() { print(100); }
+procedure mostra(int numero) { print(numero); }
+
+{
+    var int a;
+    var int b;
+    var int c;
+    var int i;
+    var int z;
+    var bool flag;
+    a = dez();
+    b = 10;
+    ativo = iguais(a, b);
+    flag = false;
+    aviso();
+    valor = soma(a, b);
+    mostra(valor);
+    // Troque a por z na expressão para demonstrar a leitura sem valor.
+    c = (a + b) * 6 - 12 / 3 + a;
+    print(c);
+    if (a == b) { print(a); } else { print(b); }
+    if (true != flag) { print(true); }
+    if (a < b) { print(0); } else { print(1); }
+    print(a != b);
+    print(a > b);
+    print(a >= b);
+    print(a <= b);
+    print(ativo);
+    i = 0;
+    while (i < 6) {
+        i = i + 1;
+        if (i == 2) { continue; }
+        if (i == 5) { break; }
+        print(i);
+    }
+    // Aqui z já pode entrar em uma expressão depois da atribuição.
+    z = 4;
+    print(5 + z);
+}.
+
+// @casos
+// Fase esperada | trecho original | substituição. Use --tests para testar um por vez em memória.
+// @ válido | if (true != flag) | if (true != ativo)
+// @ semântico | if (true != flag) | if (true != a)
+// @ sintático | if (a == b) | if (a == )
+// @ sintático | if (a == b) | if ( == b)
+// @ sintático | if (a == b) | if (a b)
+// @ sintático | if (a == b) | if (a = = b)
+// @ sintático | if (a == b) | if (a = b)
+// @ semântico | if (a == b) | if (a == ausente)
+// @ semântico | if (a == b) | if (a == z)
+// @ semântico | if (a == b) | if (a)
+// @ sintático | b = 10; | b = = a;
+// @ sintático | b = 10; | b a;
+// @ sintático | b = 10; | b = 10
+// @ léxico | b = 10; | b = 10 @ 2;
+// @ semântico | b = 10; | b = true;
+// @ semântico | b = 10; | b = b + 1;
+// @ semântico | b = 10; | b = 5 + desconhecida;
+// @ sintático | b = 10; | b = 5 + ;
+// @ válido | b = 10; | b = 5 + a;
+// @ semântico | 12 / 3 + a; | 12 / 3 + z;
+// @ válido | 12 / 3 + a; | 12 / 3 + b;
+// @ semântico | 12 / 3 + a; | 12 / 3 + ativo;
+// @ semântico | var int z; | var int a;
+// @ semântico | print(ativo); | if (ativo) { var int q; q = 9; } print(q);
+// @ semântico | valor = soma(a, b); | valor = multiplica(a, b);
+// @ semântico | valor = soma(a, b); | valor = soma(a);
+// @ semântico | valor = soma(a, b); | valor = soma(a, flag);
+// @ semântico | valor = soma(a, b); | valor = mostra(a);
+// @ semântico | valor = soma(a, b); | soma(a, b);
+// @ válido | valor = soma(a, b); | valor = soma(dez(), b);
+// @ sintático | function int soma | function soma
+// @ sintático | soma(int x, int y) | soma(x, int y)
+// @ sintático | procedure mostra | mostra
+// @ semântico | return resultado; | return true;
+// @ semântico | return resultado; | print(resultado);
+// @ semântico | print(100); | return 100;
+// @ semântico | aviso(); | break;
+// @ semântico | aviso(); | continue;
+// @ semântico | while (i < 6) | while (i)
+// @ sintático | while (i < 6) | while (i < )
+// @ sintático | print(ativo); | print();
+// @ semântico | z = 4; | if (ativo) { z = 4; }
+// @ válido | z = 4; | if (ativo) { z = 4; } else { z = 5; }
+// @ semântico | z = 4; | while (flag) { z = 4; break; }
+// @ válido | z = 4; | while (true) { z = 4; break; }
+// @ semântico | z = 4; | if (true) { var int z; z = 4; }
+// @ sintático | print(5 + z); | print(5 + z;
+// @ sintático | }. | }
+// @ semântico | print(a > b); | print(a > flag);
+// @ semântico | print(a >= b); | print(a >= flag);
+// @ semântico | print(a <= b); | print(flag <= b);
+// @ semântico | if (a < b) | if (flag < b)
+// @ sintático | print(a != b); | print(a != );
+// @ sintático | 12 / 3 + a; | 12 / + a;
+// @ sintático | (a + b) * 6 | (a + b) *
+// @ sintático | 6 - 12 / 3 | 6 - / 3
+// @ semântico | flag = false; | flag = 1;
+// @ sintático | var bool flag; | var flag;
+// @ sintático | print(100); | prin(100;
+// @ semântico | print(100); | prin(100);
+// @ sintático | if (a < b) { print(0); } | if (a < b) { print(0);
+// @ sintático | i = i + 1; | i = i + 1
+// @ semântico | mostra(valor); | mostra();
+// @ semântico | a = dez(); | a = dez(1);

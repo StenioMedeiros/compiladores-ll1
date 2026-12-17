@@ -49,7 +49,7 @@ final class Parser {
         Token name = expect("ID");
         expect("(");
         var parameters = new ArrayList<Variable>();
-        if (at("int") || at("bool")) {
+        if (!at(")")) {
             do {
                 parameters.add(new Variable(type(), expect("ID")));
             } while (match(","));

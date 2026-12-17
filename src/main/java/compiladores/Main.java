@@ -32,15 +32,18 @@ public final class Main {
             return 0;
         }
         if (args.length < 2 || args.length > 3
-                || !java.util.Set.of("--tokens", "--syntax", "--check", "--compile", "--run").contains(args[0])
+                || !java.util.Set.of("--tokens", "--symbols", "--tests", "--syntax", "--check", "--compile", "--run").contains(args[0])
                 || (args.length == 3 && !args[0].equals("--compile"))) {
             usage(System.err);
             return 2;
         }
-        var tokens = new Lexer(Files.readString(Path.of(args[1]), StandardCharsets.UTF_8)).scan();
+        String source = Files.readString(Path.of(args[1]), StandardCharsets.UTF_8);
+        if (args[0].equals("--tests")) return Cases.run(source);
+        var tokens = new Lexer(source).scan();
         if (args[0].equals("--tokens")) {
+            System.out.println("LINHA:COLUNA | TOKEN | LEXEMA");
             for (var token : tokens)
-                System.out.printf("%d:%d %-8s %s%n", token.line(), token.column(), token.kind(), token.text());
+                System.out.printf("%d:%d | %-10s | %s%n", token.line(), token.column(), token.kind(), token.text());
             return 0;
         }
 
@@ -49,7 +52,12 @@ public final class Main {
             System.out.println("Sintaxe válida.");
             return 0;
         }
-        var semantic = new Semantic().analyze(program);
+        var analyzer = new Semantic();
+        var semantic = analyzer.analyze(program);
+        if (args[0].equals("--symbols")) {
+            analyzer.printSymbols();
+            return 0;
+        }
         if (args[0].equals("--check")) {
             System.out.println("Programa válido.");
             return 0;
@@ -92,7 +100,7 @@ public final class Main {
     }
 
     private static void usage(java.io.PrintStream stream) {
-        stream.println("Uso: java -cp build/classes compiladores.Main --tokens|--syntax|--check|--compile|--run <arquivo.ll1>");
+        stream.println("Uso: java -cp build/classes compiladores.Main --tokens|--symbols|--tests|--syntax|--check|--compile|--run <arquivo.ll1>");
         stream.println("     --compile <arquivo.ll1> [pasta de saída]");
     }
 }
